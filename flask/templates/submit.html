@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Fraud Prediction Result</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Confidence bar styling */
+        .confidence-container {
+            margin-top: 2rem;
+            text-align: center;
+        }
+        .confidence-bar {
+            width: 80%;
+            height: 25px;
+            border-radius: 15px;
+            background-color: #e0e0e0;
+            margin: 0 auto;
+            position: relative;
+            overflow: hidden;
+        }
+        .confidence-fill {
+            height: 100%;
+            border-radius: 15px;
+            transition: width 1.2s ease-in-out;
+        }
+        .confidence-label {
+            margin-top: 0.5rem;
+            font-weight: 600;
+            color: #444;
+        }
+    </style>
+</head>
+<body>
+    <main class="main-content">
+        <div class="predict-section">
+            <div class="container">
+                <div class="predict-header">
+                    <h1 class="page-title">Prediction Result</h1>
+                    <p class="page-description">Below is the result of your transaction fraud analysis.</p>
+                </div>
+
+                <div class="result-panel" style="text-align: center;">
+                    <div class="result-header">
+                        <h3>Analysis Outcome</h3>
+                    </div>
+                    <div class="result-content">
+                        <h2 style="font-size: 2rem; font-weight: 700; margin-bottom: 1rem; color: #667eea;">
+                            {{ prediction_text }}
+                        </h2>
+                        <p style="color: var(--text-secondary);">This prediction is based on machine learning analysis of your input transaction parameters.</p>
+                    </div>
+
+                    <!-- Confidence Meter -->
+                    {% if shap_plot %}
+                    <div class="confidence-container">
+                        <h3>Confidence Level</h3>
+                        <div class="confidence-bar">
+                            <div class="confidence-fill" id="confidenceFill"></div>
+                        </div>
+                        <div class="confidence-label" id="confidenceLabel">Calculating...</div>
+                    </div>
+                    {% endif %}
+
+                    <!-- SHAP Plot -->
+                    {% if shap_plot %}
+                    <div class="shap-section" style="margin-top: 2rem; text-align:center;">
+                        <h3>Why this prediction?</h3>
+                        <p style="color: var(--text-secondary); margin-bottom: 1rem;">
+                            The chart below shows which features contributed most to this prediction.
+                        </p>
+                        <img src="data:image/png;base64,{{ shap_plot }}" alt="SHAP Explanation" 
+                             style="max-width: 600px; width: 100%; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.1);" />
+                    </div>
+                    {% endif %}
+
+                    <div class="form-actions" style="margin-top: 2rem; justify-content: center;">
+                        <a href="/predict" class="btn btn-primary">Analyze Another</a>
+                        <a href="/" class="btn btn-secondary">Back to Home</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // JavaScript to animate the confidence bar dynamically
+        const predictionText = "{{ prediction_text }}";
+        let probabilityMatch = predictionText.match(/([0-9]+\.[0-9]+)/);
+        let probability = probabilityMatch ? parseFloat(probabilityMatch[1]) : null;
+
+        const fill = document.getElementById('confidenceFill');
+        const label = document.getElementById('confidenceLabel');
+
+        if (probability !== null) {
+            fill.style.width = probability + '%';
+            fill.style.backgroundColor = probability > 60 ? '#e74c3c' : '#2ecc71'; // red if high risk, green if low
+            label.innerText = `Confidence: ${probability.toFixed(2)}%`;
+        } else {
+            fill.style.width = '50%';
+            fill.style.backgroundColor = '#3498db';
+            label.innerText = 'Confidence not available';
+        }
+    </script>
+</body>
+</html>
